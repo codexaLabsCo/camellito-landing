@@ -1,52 +1,54 @@
+import { useLanguage } from '../context/LanguageContext.jsx'
+import { useRouter } from '../context/RouterContext.jsx'
 import { Logo } from './Icons.jsx'
 import StoreButtons from './StoreButtons.jsx'
 
-const columns = [
-  {
-    title: 'Company',
-    links: ['About Camellito', 'Careers', 'Press', 'Contact'],
-  },
-  {
-    title: 'Services',
-    links: ['Plumbing', 'Electrical', 'Appliances', 'All services'],
-  },
-  {
-    title: 'Technicians',
-    links: ['Join as a technician', 'Requirements', 'Payouts', 'Support'],
-  },
-]
-
 export default function Footer() {
+  const { t } = useLanguage()
+  const { route, navigate } = useRouter()
+
+  const handleLink = (e, href) => {
+    e.preventDefault()
+    navigate(href)
+  }
+
   return (
     <footer className="border-t border-line bg-white">
       <div className="container-x py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-20">
           <div>
-            <Logo className="h-8" />
+            <a href="#top" onClick={(e) => handleLink(e, '#top')} className="inline-block">
+              <Logo className="h-10 sm:h-11" />
+            </a>
             <p className="mt-5 max-w-[300px] text-[15px] font-medium leading-[1.6] text-ink-soft">
-              Verified technicians for homes and offices in Ecuador. Booked, tracked and paid
-              in one app.
+              {t.footer.tagline}
             </p>
             <StoreButtons className="mt-7" />
           </div>
 
           <div className="grid gap-10 sm:grid-cols-3">
-            {columns.map((c) => (
+            {t.footer.columns.map((c) => (
               <div key={c.title}>
                 <p className="text-[13px] font-extrabold uppercase tracking-[0.12em] text-ink">
                   {c.title}
                 </p>
                 <ul className="mt-5 space-y-3.5">
-                  {c.links.map((l) => (
-                    <li key={l}>
-                      <a
-                        href="#top"
-                        className="text-[15px] font-medium text-ink-soft transition-colors hover:text-brand"
-                      >
-                        {l}
-                      </a>
-                    </li>
-                  ))}
+                  {c.links.map((l) => {
+                    const isActiveRoute = l.href === route
+                    return (
+                      <li key={l.label}>
+                        <a
+                          href={l.href}
+                          onClick={(e) => handleLink(e, l.href)}
+                          className={`text-[15px] font-medium transition-colors hover:text-brand ${
+                            isActiveRoute ? 'font-bold text-brand' : 'text-ink-soft'
+                          }`}
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             ))}
@@ -55,18 +57,24 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[14px] font-medium text-ink-soft">
-            © {new Date().getFullYear()} Camellito. All rights reserved.
+            © {new Date().getFullYear()} {t.footer.copyright}
           </p>
           <div className="flex flex-wrap gap-6">
-            {['Terms', 'Privacy', 'Cookies'].map((l) => (
-              <a
-                key={l}
-                href="#top"
-                className="text-[14px] font-medium text-ink-soft transition-colors hover:text-brand"
-              >
-                {l}
-              </a>
-            ))}
+            {t.footer.bottomLinks.map((l) => {
+              const isActiveRoute = l.href === route
+              return (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={(e) => handleLink(e, l.href)}
+                  className={`text-[14px] font-medium transition-colors hover:text-brand ${
+                    isActiveRoute ? 'font-bold text-brand' : 'text-ink-soft'
+                  }`}
+                >
+                  {l.label}
+                </a>
+              )
+            })}
           </div>
         </div>
       </div>
